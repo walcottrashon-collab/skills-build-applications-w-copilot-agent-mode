@@ -26,24 +26,68 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 | Leaderboard | `GET /api/leaderboard` | Return teams ordered by the sum of their activity points, highest first. Each entry has `teamName`, `totalPoints`, and a 1-based `rank`. |
 | Workout suggestions | `GET /api/workouts/suggestions/:userEmail` | Recommend workouts from recent activity patterns for the matching seeded user's email address. The first suggestion's `focus` matches that user's goal or recent activity, with a `reason` explaining why. An email with no matching user returns a deliberate 4xx (for example, `404`). |
 
-## Implementation decisions
+## Implementation Decisions
 
-Record your plan here before editing code.
+### Backend
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Express will provide REST API endpoints for users, teams, activities, and workouts.
+- MongoDB will be the system of record for application data.
+- Mongoose models will define schema validation and relationships between entities.
+- Route handlers will contain business logic and return JSON responses.
+- Seed data must be idempotent so it can run multiple times without creating duplicates.
 
-## Test plan
+### Frontend
 
-Record the commands you run and what each failure means.
+- React will provide the user interface.
+- Components will communicate with the backend through HTTP requests.
+- State will be managed within React components using hooks.
+- UI components should be reusable and focused on a single responsibility.
+- Frontend behavior must match the API contracts defined by the backend.
 
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+### Data Relationships
+
+- A Team contains many Users.
+- A User may belong to a Team.
+- A User can have many Activities.
+- Activities may be associated with Workouts.
+- References between collections will use MongoDB ObjectIds.
+
+### Development Approach
+
+- Implement the smallest failing behavior first.
+- Keep frontend and backend concerns separated.
+- Use tests to confirm behavior before moving to the next feature.
+- Preserve existing API contracts and data model boundaries.
+
+## Test Plan
+
+### Backend Tests
+
+1. Verify Mongoose models create valid documents.
+2. Verify schema validation rejects invalid data.
+3. Verify entity relationships are stored correctly.
+4. Verify API routes return expected status codes.
+5. Verify API responses match documented contracts.
+6. Verify seed scripts can run multiple times safely.
+
+### Frontend Tests
+
+1. Verify components render without errors.
+2. Verify user interactions update component state correctly.
+3. Verify API calls are handled successfully.
+4. Verify loading and error states are displayed correctly.
+5. Verify data received from the backend is rendered accurately.
+
+### Integration Tests
+
+1. Verify frontend can retrieve data from backend endpoints.
+2. Verify new records are persisted in MongoDB.
+3. Verify related entities remain connected correctly.
+4. Verify end-to-end workflows complete successfully.
+
+### Regression Tests
+
+1. Run all backend test suites.
+2. Run all frontend test suites.
+3. Confirm previously passing tests remain green after changes.
+4. Fix failing tests one feature at a time until the entire suite passes.
